@@ -331,16 +331,13 @@ landing.addEventListener('click',e=>{if(performance.now()<suppressClickUntil){e.
 let returnFocus;
 function playFilm(){
   const i=activeFilm,custom=fileURL(i),entry=filmLibrary[i];
-  const mobile=!custom && (matchMedia('(pointer:coarse), (max-width:700px)').matches || navigator.connection?.saveData);
   movie.poster=custom?'':entry.poster;
   movie.onerror=()=>{
     if(!player.open || activeFilm!==i || !movie.error)return;
-    if(mobile && movie.getAttribute('src')!==entry.src){
-      movie.src=entry.src;
-      movie.play().catch(()=>{});
-    }else $('#play-error').textContent='加载失败，请重新打开影片。';
+    $('#play-error').textContent='加载失败，请重新打开影片。';
   };
-  movie.src=custom || (mobile ? 'films/mobile/'+(entry.originalSlot+1)+'.mp4' : entry.src);
+  movie.preload='auto';
+  movie.src=custom || entry.src;
   $('#player-count').textContent=count(i)+' / '+count(filmLibrary.length-1);$('#play-error').textContent='';
   movie.play().catch(()=>{});
 }
